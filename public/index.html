@@ -118,6 +118,8 @@
         }
         .account-area[hidden], .account-user[hidden] { display: none; }
         .google-signin-btn { min-height: 40px; display: flex; align-items: center; }
+        /* O botão do Google é um iframe claro; com a página em modo escuro o navegador pinta um fundo branco atrás dele */
+        .google-signin-btn iframe { color-scheme: light; }
         .account-user {
             display: flex;
             align-items: center;
@@ -214,6 +216,143 @@
         }
         .install-banner .install-accept { background: var(--accent-color); color: #031014; }
         .install-banner .install-close { background: transparent; color: var(--text-secondary); padding: 8px; }
+
+        /* Botão "Instalar app" no cabeçalho */
+        .install-open-btn {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            border: 1px solid rgba(var(--accent-rgb), 0.35);
+            background: rgba(var(--accent-rgb), 0.12);
+            color: var(--text-primary);
+            border-radius: 2rem; padding: 0.45rem 0.9rem; min-height: 36px;
+            font: inherit; font-size: 0.85rem; font-weight: 500; cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        .install-open-btn:hover { background: rgba(var(--accent-rgb), 0.22); }
+        .install-open-btn svg { width: 16px; height: 16px; }
+
+        /* Guia de instalação passo a passo */
+        .install-guide {
+            position: fixed; inset: 0; z-index: 10001;
+            display: flex; align-items: flex-end; justify-content: center;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        .install-guide.visible { opacity: 1; }
+        .install-guide[hidden] { display: none; }
+        .install-sheet {
+            position: relative;
+            width: min(480px, 100%);
+            max-height: calc(100dvh - 24px);
+            overflow-y: auto;
+            margin: 0 auto;
+            padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+            border-radius: 22px 22px 0 0;
+            background: rgba(8, 20, 24, 0.97);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+            transform: translateY(30px); transition: transform 0.3s ease;
+        }
+        .install-guide.visible .install-sheet { transform: none; }
+        @media (min-width: 700px) {
+            .install-guide { align-items: center; }
+            .install-sheet { border-radius: 22px; }
+        }
+        .install-sheet-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+        .install-sheet-head img { width: 52px; height: 52px; border-radius: 13px; }
+        .install-sheet-head h2 { font-family: var(--font-title); font-size: 1.2rem; margin: 0; }
+        .install-sheet-head p { margin: 2px 0 0; color: var(--text-secondary); font-size: 0.82rem; }
+        .install-sheet-close {
+            margin-left: auto; align-self: flex-start;
+            border: 0; background: rgba(255, 255, 255, 0.06); color: var(--text-secondary);
+            width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 1rem;
+        }
+        .install-benefits { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
+        .install-benefits li {
+            font-size: 0.75rem; padding: 4px 10px; border-radius: 1rem;
+            background: rgba(var(--accent-rgb), 0.1); color: var(--text-primary);
+        }
+        .install-tabs { display: flex; gap: 6px; margin-bottom: 14px; background: rgba(255,255,255,0.04); padding: 4px; border-radius: 12px; }
+        .install-tab {
+            flex: 1; border: 0; background: transparent; color: var(--text-secondary);
+            padding: 8px 4px; border-radius: 9px; font: inherit; font-size: 0.8rem; cursor: pointer; min-height: 36px;
+        }
+        .install-tab.active { background: rgba(var(--accent-rgb), 0.2); color: var(--text-primary); font-weight: 600; }
+        .install-notice {
+            font-size: 0.8rem; line-height: 1.45; padding: 10px 12px; border-radius: 12px; margin-bottom: 12px;
+            background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        .install-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: step; }
+        .install-steps li {
+            counter-increment: step;
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px 12px; border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.88rem; line-height: 1.4;
+        }
+        .install-steps li::before {
+            content: counter(step);
+            flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
+            display: grid; place-items: center;
+            background: var(--accent-color); color: #031014; font-weight: 700; font-size: 0.8rem;
+        }
+        .install-steps .step-text { flex: 1; }
+        .install-steps .step-icon {
+            flex-shrink: 0; width: 38px; height: 38px; border-radius: 10px;
+            display: grid; place-items: center;
+            background: rgba(255, 255, 255, 0.08); color: #3b82f6;
+        }
+        .install-steps .step-icon svg { width: 22px; height: 22px; }
+        .install-steps .step-icon img { width: 30px; height: 30px; border-radius: 7px; }
+        .install-steps b { color: var(--text-primary); }
+        .install-native-btn {
+            width: 100%; margin-top: 14px; border: 0; border-radius: 14px;
+            padding: 12px; min-height: 46px; font: inherit; font-weight: 600; cursor: pointer;
+            background: var(--accent-color); color: #031014;
+        }
+        .install-native-btn[hidden] { display: none; }
+        .install-foot { margin: 12px 0 0; font-size: 0.75rem; color: var(--text-secondary); text-align: center; }
+        /* Seta animada apontando para o botão Compartilhar do navegador */
+        .install-pointer {
+            position: fixed; left: 50%; z-index: 10002;
+            width: 44px; height: 44px; margin-left: -22px;
+            color: var(--accent-color); pointer-events: none;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
+        }
+        .install-pointer[hidden] { display: none; }
+        .install-pointer.down { bottom: calc(4px + env(safe-area-inset-bottom, 0px)); animation: pointDown 1.1s ease-in-out infinite; }
+        .install-pointer.up { top: calc(4px + env(safe-area-inset-top, 0px)); transform: rotate(180deg); animation: pointUp 1.1s ease-in-out infinite; }
+        .install-pointer.up.right { left: auto; right: 14px; margin-left: 0; }
+        @keyframes pointDown { 50% { translate: 0 8px; } }
+        @keyframes pointUp { 50% { translate: 0 -8px; } }
+        @media (prefers-reduced-motion: reduce) { .install-pointer { animation: none !important; } }
+
+        /* iPhone/iPad no navegador: a barra do Safari (iOS 26) flutua sobre a parte de baixo da página,
+           então banner e guia ficam no topo e a seta aponta para a barra por cima dela */
+        .ios-browser .install-banner {
+            top: calc(10px + env(safe-area-inset-top, 0px));
+            bottom: auto;
+            transform: translate(-50%, calc(-100% - 40px));
+        }
+        .ios-browser .install-banner.visible { transform: translate(-50%, 0); }
+        .ios-browser .install-guide { align-items: flex-start; }
+        .ios-browser .install-sheet {
+            margin-top: calc(10px + env(safe-area-inset-top, 0px));
+            width: min(480px, calc(100% - 16px));
+            max-height: calc(100dvh - 140px - env(safe-area-inset-top, 0px));
+            border-radius: 22px;
+            padding-bottom: 20px;
+            transform: translateY(-30px);
+        }
+        @media (max-height: 900px) {
+            .install-benefits { display: none; }
+            .install-sheet-head { margin-bottom: 10px; }
+            .install-steps { gap: 8px; }
+            .install-steps li { padding: 8px 10px; font-size: 0.84rem; }
+            .install-steps .step-icon { width: 34px; height: 34px; }
+        }
+        .ios-browser .install-pointer.down { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+        .ios-browser .install-pointer.up { top: auto; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 
         @keyframes gradientShift {
             0% {
@@ -2018,6 +2157,7 @@
             .spotify-row-actions { gap: 0.25rem; }
             .lyrics-adjust { gap: 0.25rem; }
             .install-banner { gap: 8px; padding: 10px 12px; }
+            .install-open-btn { padding: 0.4rem 0.75rem; font-size: 0.8rem; }
         }
 
         @media (max-width: 380px) {
@@ -2077,6 +2217,11 @@
                 <button class="theme-btn" data-theme-choice="sunset" title="Tema Sunset"></button>
                 <button class="theme-btn" data-theme-choice="zen" title="Tema Zen"></button>
             </div>
+
+            <button type="button" class="install-open-btn" id="install-open" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7"/><path d="m9 11 3 3 3-3"/></svg>
+                Instalar app
+            </button>
 
             <!-- Conta Google (aparece só se GOOGLE_CLIENT_ID estiver configurado no servidor) -->
             <div class="account-area" id="account-area" hidden>
@@ -5754,9 +5899,42 @@
         <button class="install-close" id="install-close" type="button" aria-label="Fechar">✕</button>
     </div>
 
+    <!-- Guia completo de instalação (iPhone/iPad, Android e computador) -->
+    <div class="install-guide" id="install-guide" role="dialog" aria-modal="true" aria-labelledby="install-guide-title" hidden>
+        <div class="install-sheet">
+            <div class="install-sheet-head">
+                <img src="/icons/icon-192.png" alt="">
+                <div>
+                    <h2 id="install-guide-title">Instale o ZenSpace</h2>
+                    <p>Leva 10 segundos e não ocupa espaço.</p>
+                </div>
+                <button type="button" class="install-sheet-close" id="install-guide-close" aria-label="Fechar">✕</button>
+            </div>
+            <ul class="install-benefits">
+                <li>Ícone na tela inicial</li>
+                <li>Tela cheia, sem barra do navegador</li>
+                <li>Funciona offline</li>
+            </ul>
+            <div class="install-tabs" role="tablist">
+                <button type="button" class="install-tab" data-platform="ios" role="tab">iPhone / iPad</button>
+                <button type="button" class="install-tab" data-platform="android" role="tab">Android</button>
+                <button type="button" class="install-tab" data-platform="desktop" role="tab">Computador</button>
+            </div>
+            <div class="install-notice" id="install-notice" hidden></div>
+            <ol class="install-steps" id="install-steps"></ol>
+            <button type="button" class="install-native-btn" id="install-native" hidden>Instalar agora</button>
+            <p class="install-foot" id="install-foot"></p>
+        </div>
+    </div>
+    <svg class="install-pointer" id="install-pointer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M12 3v17"/><path d="m5 13 7 7 7-7"/></svg>
+
     <script>
         /* =========================================================================
-           PWA: service worker (offline) + convite de instalação por plataforma
+           PWA: service worker (offline) + fluxo completo de instalação
+           1. Banner discreto depois de alguns segundos
+           2. Guia passo a passo com ilustrações, por plataforma e navegador
+           3. Botão "Instalar app" fixo no cabeçalho (some quando já instalado)
+           4. Boas-vindas na primeira abertura do app instalado
            ========================================================================= */
         (function () {
             if ('serviceWorker' in navigator && location.protocol !== 'file:') {
@@ -5765,56 +5943,215 @@
                 });
             }
 
-            var banner = document.getElementById('install-banner');
-            var acceptBtn = document.getElementById('install-accept');
-            var closeBtn = document.getElementById('install-close');
-            var hint = document.getElementById('install-hint');
-            if (!banner) return;
+            var $ = function (id) { return document.getElementById(id); };
+            var banner = $('install-banner'), acceptBtn = $('install-accept'), closeBtn = $('install-close'), hint = $('install-hint');
+            var guide = $('install-guide'), stepsEl = $('install-steps'), noticeEl = $('install-notice');
+            var nativeBtn = $('install-native'), footEl = $('install-foot'), pointer = $('install-pointer');
+            var openBtn = $('install-open');
+            if (!banner || !guide) return;
 
             var DISMISS_KEY = 'zen-install-dismissed';
+            var WELCOMED_KEY = 'zen-install-welcomed';
             var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-            var dismissedAt = Number(safeStorage.getItem(DISMISS_KEY) || 0);
-            var recentlyDismissed = Date.now() - dismissedAt < 1000 * 60 * 60 * 24 * 14;
-            if (standalone || recentlyDismissed) return;
 
-            var deferredPrompt = null;
+            // ---------- Primeira abertura como app instalado ----------
+            if (standalone) {
+                if (!safeStorage.getItem(WELCOMED_KEY)) {
+                    safeStorage.setItem(WELCOMED_KEY, String(Date.now()));
+                    setTimeout(function () { flash('ZenSpace instalado! Agora é só abrir pelo ícone na tela inicial.'); }, 1200);
+                }
+                return;
+            }
+
+            // ---------- Detecção de plataforma e navegador ----------
             var ua = navigator.userAgent || '';
-            var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            var isIPad = /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            var isIOS = /iPhone|iPod/.test(ua) || isIPad;
+            var isAndroid = /Android/i.test(ua);
+            var inApp = /Instagram|FBAN|FBAV|FB_IAB|Line\/|WhatsApp|TikTok|musical_ly|Snapchat|LinkedInApp|GSA\//i.test(ua);
+            var iosBrowser = !isIOS ? null : /CriOS/.test(ua) ? 'chrome' : /FxiOS/.test(ua) ? 'firefox' : /EdgiOS/.test(ua) ? 'edge' : 'safari';
+            var iosMajor = (function () { var m = ua.match(/OS (\d+)_/); return m ? Number(m[1]) : 0; })();
+            var isMacSafari = !isIOS && /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg\//.test(ua);
+            var isFirefox = /Firefox|FxiOS/.test(ua);
+            var deferredPrompt = null;
+            if (isIOS) document.documentElement.classList.add('ios-browser');
 
-            function show() {
+            // ---------- Ícones ilustrativos ----------
+            var ICON = {
+                share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>',
+                plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
+                check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>',
+                dots: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
+                hdots: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+                install: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M12 8v6"/><path d="m9 11 3 3 3-3"/><path d="M8 21h8"/></svg>',
+                compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5z"/></svg>',
+                app: '<img src="/icons/icon-192.png" alt="">'
+            };
+            function step(icon, html) { return { icon: icon, html: html }; }
+
+            // ---------- Conteúdo do guia por plataforma ----------
+            function content(platform) {
+                var c = { notice: '', steps: [], foot: '', pointer: null };
+                if (platform === 'ios') {
+                    if (isIOS && inApp) {
+                        c.notice = 'Você abriu o link dentro de outro app (Instagram, WhatsApp...). Toque em <b>⋯</b> ou <b>Compartilhar</b> e escolha <b>Abrir no Safari</b>; depois siga os passos abaixo.';
+                    } else if (isIOS && iosBrowser !== 'safari' && iosMajor && iosMajor < 16) {
+                        c.notice = 'No seu iOS, só o <b>Safari</b> consegue instalar apps da web. Copie o endereço e abra no Safari.';
+                    }
+                    var chromeLike = isIOS && (iosBrowser === 'chrome' || iosBrowser === 'edge');
+                    c.steps = [
+                        chromeLike
+                            ? step(ICON.share, 'Toque em <b>Compartilhar</b> no canto superior direito, ao lado do endereço.')
+                            : isIPad
+                                ? step(ICON.share, 'Toque em <b>Compartilhar</b> no topo da tela, ao lado do endereço.')
+                                : step(ICON.share, 'Toque em <b>Compartilhar</b> na barra de baixo do Safari (se não aparecer, toque em <b>⋯</b> antes).'),
+                        step(ICON.plus, 'Role a lista e toque em <b>Adicionar à Tela de Início</b>. Se não achar, toque em <b>Editar Ações</b> e ative.'),
+                        step(ICON.check, 'Mantenha <b>Abrir como App da Web</b> ligado e toque em <b>Adicionar</b>.'),
+                        step(ICON.app, 'Pronto! Abra o ZenSpace pelo ícone na tela inicial.')
+                    ];
+                    c.foot = 'No iPhone, o Spotify funciona como controle remoto do app do Spotify (limitação do iOS).';
+                    if (isIOS && !inApp && !isIPad && !chromeLike) c.pointer = 'down';
+                } else if (platform === 'android') {
+                    if (isAndroid && inApp) {
+                        c.notice = 'Você abriu o link dentro de outro app. Toque em <b>⋮</b> e escolha <b>Abrir no Chrome</b>; depois siga os passos.';
+                    }
+                    c.steps = [
+                        step(ICON.dots, 'No Chrome, toque no menu <b>⋮</b> no canto superior direito.'),
+                        step(ICON.install, 'Toque em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).'),
+                        step(ICON.check, 'Confirme em <b>Instalar</b>.'),
+                        step(ICON.app, 'Pronto! O ZenSpace aparece na gaveta de apps e na tela inicial.')
+                    ];
+                    c.foot = 'Também funciona no Samsung Internet, Edge e Firefox pelo menu do navegador.';
+                } else {
+                    if (isMacSafari) {
+                        c.steps = [
+                            step(ICON.compass, 'No Safari, abra o menu <b>Arquivo</b> (ou toque em <b>Compartilhar</b>).'),
+                            step(ICON.plus, 'Escolha <b>Adicionar ao Dock</b>.'),
+                            step(ICON.check, 'Clique em <b>Adicionar</b>.'),
+                            step(ICON.app, 'Pronto! Abra pelo Dock ou pelo Launchpad.')
+                        ];
+                        c.foot = 'Requer macOS Sonoma (14) ou mais recente.';
+                    } else {
+                        if (isFirefox) c.notice = 'O Firefox para computador não instala apps da web. Abra este endereço no <b>Chrome</b> ou no <b>Edge</b>.';
+                        c.steps = [
+                            step(ICON.install, 'Clique no ícone de <b>instalar</b> no lado direito da barra de endereço.'),
+                            step(ICON.hdots, 'Se não aparecer, abra o menu <b>⋮</b> / <b>⋯</b> → <b>Transmitir, salvar e compartilhar</b> → <b>Instalar página como app</b> (no Edge: <b>Apps</b> → <b>Instalar este site como app</b>).'),
+                            step(ICON.check, 'Confirme em <b>Instalar</b>.'),
+                            step(ICON.app, 'Pronto! O ZenSpace abre em janela própria e pode ser fixado na barra de tarefas.')
+                        ];
+                    }
+                }
+                return c;
+            }
+
+            var current = isIOS ? 'ios' : isAndroid ? 'android' : 'desktop';
+
+            function render(platform) {
+                current = platform;
+                var c = content(platform);
+                Array.prototype.forEach.call(guide.querySelectorAll('.install-tab'), function (tab) {
+                    var on = tab.getAttribute('data-platform') === platform;
+                    tab.classList.toggle('active', on);
+                    tab.setAttribute('aria-selected', on ? 'true' : 'false');
+                });
+                noticeEl.hidden = !c.notice;
+                noticeEl.innerHTML = c.notice;
+                stepsEl.innerHTML = c.steps.map(function (s) {
+                    return '<li><span class="step-text">' + s.html + '</span><span class="step-icon">' + s.icon + '</span></li>';
+                }).join('');
+                footEl.textContent = c.foot;
+                footEl.hidden = !c.foot;
+                // O navegador permite instalar com um clique (Android/Chrome/Edge)
+                var ownPlatform = platform === (isIOS ? 'ios' : isAndroid ? 'android' : 'desktop');
+                nativeBtn.hidden = !(deferredPrompt && ownPlatform);
+                pointer.setAttribute('class', 'install-pointer ' + (c.pointer || ''));
+                pointer.toggleAttribute('hidden', !c.pointer);
+            }
+
+            // ---------- Abrir / fechar ----------
+            var lastFocus = null;
+            function openGuide() {
+                hideBanner(false);
+                lastFocus = document.activeElement;
+                render(current);
+                guide.hidden = false;
+                requestAnimationFrame(function () { guide.classList.add('visible'); });
+                $('install-guide-close').focus();
+            }
+            function closeGuide() {
+                guide.classList.remove('visible');
+                pointer.setAttribute('hidden', '');
+                setTimeout(function () { guide.hidden = true; }, 300);
+                if (lastFocus && lastFocus.focus) lastFocus.focus();
+            }
+            function showBanner() {
+                if (!guide.hidden) return;
                 banner.hidden = false;
                 requestAnimationFrame(function () { banner.classList.add('visible'); });
             }
-            function hide(remember) {
+            function hideBanner(remember) {
                 banner.classList.remove('visible');
                 setTimeout(function () { banner.hidden = true; }, 400);
                 if (remember) safeStorage.setItem(DISMISS_KEY, String(Date.now()));
             }
+            function flash(message) {
+                var toast = $('zen-toast');
+                if (!toast) return;
+                toast.textContent = message;
+                toast.hidden = false;
+                setTimeout(function () { toast.hidden = true; }, 5000);
+            }
+            function promptNative() {
+                if (!deferredPrompt) return openGuide();
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(function (choice) {
+                    if (choice && choice.outcome === 'accepted') { hideBanner(true); if (!guide.hidden) closeGuide(); }
+                }).finally(function () { deferredPrompt = null; nativeBtn.hidden = true; });
+            }
 
-            // Android / Chrome / Edge desktop: prompt nativo
+            guide.addEventListener('click', function (e) {
+                if (e.target === guide) closeGuide();
+                var tab = e.target.closest && e.target.closest('.install-tab');
+                if (tab) render(tab.getAttribute('data-platform'));
+            });
+            $('install-guide-close').addEventListener('click', closeGuide);
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !guide.hidden) closeGuide(); });
+            nativeBtn.addEventListener('click', promptNative);
+            if (openBtn) { openBtn.hidden = false; openBtn.addEventListener('click', openGuide); }
+
+            // Android / Chrome / Edge: o navegador oferece instalação com um clique
             window.addEventListener('beforeinstallprompt', function (event) {
                 event.preventDefault();
                 deferredPrompt = event;
-                setTimeout(show, 4000);
+                if (!guide.hidden) render(current);
+                if (!recentlyDismissed()) setTimeout(showBanner, 4000);
             });
-            window.addEventListener('appinstalled', function () { hide(true); });
+            window.addEventListener('appinstalled', function () {
+                hideBanner(true);
+                if (!guide.hidden) closeGuide();
+                if (openBtn) openBtn.hidden = true;
+                flash('ZenSpace instalado! Procure o ícone na tela inicial.');
+            });
 
-            // iPhone / iPad (Safari não tem prompt): instrução curta
-            if (isIOS) {
-                hint.textContent = 'Toque em Compartilhar e depois em "Adicionar à Tela de Início".';
-                acceptBtn.textContent = 'Ok';
-                setTimeout(show, 5000);
+            function recentlyDismissed() {
+                var at = Number(safeStorage.getItem(DISMISS_KEY) || 0);
+                return Date.now() - at < 1000 * 60 * 60 * 24 * 14;
+            }
+
+            // iPhone / iPad: o Safari não tem prompt, então o banner leva ao guia
+            if (isIOS && !recentlyDismissed()) {
+                hint.textContent = 'Tela cheia e até offline.';
+                acceptBtn.textContent = 'Como instalar';
+                setTimeout(showBanner, 5000);
             }
 
             acceptBtn.addEventListener('click', function () {
-                if (deferredPrompt) {
-                    deferredPrompt.prompt();
-                    deferredPrompt.userChoice.finally(function () { deferredPrompt = null; hide(true); });
-                } else {
-                    hide(true);
-                }
+                if (deferredPrompt) promptNative(); else openGuide();
             });
-            closeBtn.addEventListener('click', function () { hide(true); });
+            closeBtn.addEventListener('click', function () { hideBanner(true); });
+
+            // Link direto para o guia: https://.../#instalar
+            if (/^#instal/.test(location.hash)) setTimeout(openGuide, 300);
         })();
     </script>
 </body>
