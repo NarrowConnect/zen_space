@@ -14,6 +14,19 @@ Nada para configurar: é só abrir o site.
 - Os dados ficam salvos no aparelho e são copiados automaticamente para o servidor.
   Se o servidor estiver fora do ar, o app continua funcionando normalmente só com os dados locais.
 
+## App para iPhone/iPad (App Store)
+
+A pasta [`mobile/`](mobile/README.md) tem o app iOS feito com Expo. O build e o envio para a App Store
+são feitos na nuvem com **EAS Build** e **EAS Submit** (não precisa de Mac):
+
+```bash
+cd mobile && npm install
+npm run eas:login && npm run eas:init   # só na primeira vez
+npm run release:ios                     # build + envio para o TestFlight
+```
+
+Passo a passo completo em [`mobile/README.md`](mobile/README.md).
+
 ## Variáveis de ambiente
 
 Veja [`.env.example`](.env.example). Localmente, copie para `.env` (o `npm start` lê sozinho);
@@ -91,12 +104,14 @@ docker compose up -d --build   # banco persistido no volume zenspace-data
 | `lib/db.js` | SQLite via libSQL (arquivo local, `/tmp` ou Turso) |
 | `lib/auth.js` | Login Google: valida o token e cria a sessão em cookie |
 | `local-server.js` | Servidor para uso local e Docker |
+| `mobile/` | App iOS (Expo) com EAS Build / EAS Submit |
 
 ## API
 
 - `GET /api/health` — status do servidor e do banco
 - `GET /api/auth/me` — usuário logado + client id público do Google
 - `POST /api/auth/google` — recebe o login do botão do Google; `POST /api/auth/logout` — sai
+- `GET /api/auth/app/start` e `GET /api/auth/app/finish?code=` — login com Google pelo app iOS
 - `GET|PUT /api/me/space` — dados da conta logada (todos os aparelhos)
 - `GET|PUT /api/space/:id` — dados do aparelho quando não há login
 - `GET /api/lyrics?artist=&track=&album=&duration=` — letras: LRCLib exato → LRCLib busca → Genius descobre o nome

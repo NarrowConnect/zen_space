@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "ZenSpace",
+    "slug": "zenspace",
+    "version": "1.0.0",
+    "scheme": "zenspace",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "platforms": ["ios"],
+    "ios": {
+      "bundleIdentifier": "br.com.narrowconnect.zenspace",
+      "buildNumber": "1",
+      "supportsTablet": true,
+      "requireFullScreen": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "UIBackgroundModes": ["audio"],
+        "CFBundleDevelopmentRegion": "pt-BR",
+        "CFBundleLocalizations": ["pt-BR"]
+      }
+    },
+    "plugins": [
+      "expo-web-browser",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#03080b"
+        }
+      ]
+    ],
+    "extra": {
+      "zenUrl": "https://zen.narrowconnect.com.br"
+    }
+  }
+}

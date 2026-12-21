@@ -1,0 +1,38 @@
+# Gera o app iOS na nuvem da Expo (EAS Build) e envia para o TestFlight/App Store (EAS Submit).
+# Rode em: Actions → "App iOS (EAS)" → Run workflow.
+# Pré-requisito: secret EXPO_TOKEN (expo.dev → Account settings → Access tokens) e
+# credenciais da Apple já salvas no EAS (rode `npm run build:ios` uma vez no seu computador).
+name: App iOS (EAS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      submit:
+        description: Enviar para o TestFlight depois do build
+        type: boolean
+        default: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - run: npm ci
+
+      - name: Build (e envio, se marcado)
+        run: eas build --platform ios --profile production --non-interactive --no-wait ${{ inputs.submit && '--auto-submit' || '' }}
