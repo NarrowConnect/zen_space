@@ -120,6 +120,7 @@
         .google-signin-btn { min-height: 40px; display: flex; align-items: center; }
         /* O botão do Google é um iframe claro; com a página em modo escuro o navegador pinta um fundo branco atrás dele */
         .google-signin-btn iframe { color-scheme: light; }
+        .native-google-btn { padding: 10px 18px; border: 0; border-radius: 999px; background: #131314; color: #e3e3e3; font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
         .account-user {
             display: flex;
             align-items: center;
@@ -5845,7 +5846,24 @@
                 }
             }
 
+            // App iOS (mobile/, EAS Build): o Google não permite login dentro de WebView,
+            // então o app abre o login no navegador seguro do iOS e devolve a sessão.
+            var nativeApp = window.__ZEN_NATIVE__ && window.ReactNativeWebView;
+
+            function renderNativeGoogleButton() {
+                btnBox.innerHTML = '';
+                var button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'native-google-btn';
+                button.textContent = 'Entrar com o Google';
+                button.addEventListener('click', function () {
+                    window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'google-login' }));
+                });
+                btnBox.appendChild(button);
+            }
+
             function renderGoogleButton(clientId) {
+                if (nativeApp) return renderNativeGoogleButton();
                 var script = document.createElement('script');
                 script.src = 'https://accounts.google.com/gsi/client';
                 script.async = true;
@@ -5952,6 +5970,7 @@
 
             var DISMISS_KEY = 'zen-install-dismissed';
             var WELCOMED_KEY = 'zen-install-welcomed';
+            if (window.__ZEN_NATIVE__) return; // já é o app da App Store: nada para instalar
             var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 
             // ---------- Primeira abertura como app instalado ----------
